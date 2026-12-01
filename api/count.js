@@ -14,11 +14,16 @@ const redis = async cmds => {
     headers: { Authorization: 'Bearer ' + TOKEN },
     body: JSON.stringify(cmds),
   });
-  return (await r.json()).map(x => x.result);
+  const j = await r.json();
+  if (!Array.isArray(j)) throw new Error(r.status + ' ' + JSON.stringify(j));
+  return j.map(x => x.result);
 };
 
 // ponytail: 인증 없음 — 누구나 POST 가능. 악용되면 간단한 비밀키 헤더 추가.
 module.exports = async (req, res) => {
+  try { await handle(req, res); } catch (e) { res.status(500).json({ error: String(e.message || e) }); }
+};
+const handle = async (req, res) => {
   if (!URL_) return res.status(500).json({ error: 'redis 미연결' });
   if (req.method === 'POST') {
     const name = typeof req.body?.name === 'string' ? req.body.name.trim().slice(0, 10) : '';
