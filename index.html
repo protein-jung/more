@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>딸기 카운터 🍓</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:#fff0f3;font-family:system-ui,sans-serif;overflow:hidden;user-select:none;text-align:center}
+  h1{margin:0;color:#d6336c}
+  #stage{height:70vmin;display:flex;align-items:center;justify-content:center}
+  #berry{font-size:60px;cursor:pointer;background:none;border:0;line-height:1;transition:transform .08s;
+    filter:drop-shadow(0 8px 6px #d6336c55)}
+  #berry:active{transform:scale(.9)}
+  #count{font-size:2.4rem;font-weight:800;color:#c2255c}
+  #boxes{color:#868e96}
+  input{font-size:1.4rem;padding:.5rem;text-align:center;border:2px solid #f783ac;border-radius:12px}
+  button.go{font-size:1.2rem;padding:.5rem 1.2rem;margin-top:.5rem;border:0;border-radius:12px;background:#d6336c;color:#fff}
+  #reset{position:fixed;bottom:8px;right:8px;font-size:.7rem;color:#adb5bd;background:none;border:0}
+</style>
+</head>
+<body>
+<div id="setup">
+  <h1>🍓 딸기 카운터</h1>
+  <p>이름을 알려주세요</p>
+  <input id="name" placeholder="해린" maxlength="10"><br>
+  <button class="go" onclick="start()">시작!</button>
+</div>
+<div id="game" hidden>
+  <h1 id="title"></h1>
+  <div id="stage"><button id="berry">🍓</button></div>
+  <div id="count"></div>
+  <div id="boxes"></div>
+</div>
+<button id="reset" onclick="if(confirm('처음부터 다시 할까요?')){localStorage.clear();location.reload()}">초기화</button>
+<script>
+const PER_BOX = 20; // 한 박스 = 딸기 20개 (바꾸려면 여기)
+const $ = id => document.getElementById(id);
+let name = localStorage.name, n = +localStorage.n || 0;
+
+function render(){
+  $('title').textContent = `🍓 ${name}의 딸기 🍓`;
+  $('count').textContent = `${n}개`;
+  $('boxes').textContent = `${(n / PER_BOX).toFixed(1)}박스 (${PER_BOX}개 = 1박스)`;
+  // 클릭할수록 커짐, 화면을 넘지 않게 상한
+  $('berry').style.fontSize = Math.min(60 + n * 6, window.innerWidth * 0.9, window.innerHeight * 0.6) + 'px';
+}
+function show(){ $('setup').hidden = true; $('game').hidden = false; render(); }
+function start(){
+  name = $('name').value.trim() || '해린';
+  localStorage.name = name; show();
+}
+$('berry').onclick = () => { localStorage.n = ++n; render(); };
+if (name) show();
+</script>
+</body>
+</html>
