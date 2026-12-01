@@ -5,52 +5,121 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>딸기 카운터 🍓</title>
 <style>
+  :root{--red:#e03a5f;--deep:#b3203f;--pink:#ffd6e0;--cream:#fff7f2;--leaf:#4caf6a}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
-    background:#fff0f3;font-family:system-ui,sans-serif;overflow:hidden;user-select:none;text-align:center}
-  h1{margin:0;color:#d6336c}
-  #stage{height:70vmin;display:flex;align-items:center;justify-content:center}
-  #berry{font-size:60px;cursor:pointer;background:none;border:0;line-height:1;transition:transform .08s;
-    filter:drop-shadow(0 8px 6px #d6336c55)}
-  #berry:active{transform:scale(.9)}
-  #count{font-size:2.4rem;font-weight:800;color:#c2255c}
-  #boxes{color:#868e96}
-  input{font-size:1.4rem;padding:.5rem;text-align:center;border:2px solid #f783ac;border-radius:12px}
-  button.go{font-size:1.2rem;padding:.5rem 1.2rem;margin-top:.5rem;border:0;border-radius:12px;background:#d6336c;color:#fff}
+  body{margin:0;min-height:100vh;font-family:"Apple SD Gothic Neo","Pretendard",system-ui,sans-serif;color:#5a2433;
+    background:radial-gradient(circle at 20% 0%,#ffe3ea 0,transparent 45%),radial-gradient(circle at 90% 30%,#ffeccf 0,transparent 40%),var(--cream);
+    user-select:none;overflow-x:hidden}
+  .bg{position:fixed;inset:0;pointer-events:none;z-index:0}
+  .bg span{position:absolute;opacity:.13;font-size:34px;animation:fall linear infinite}
+  @keyframes fall{from{transform:translateY(-10vh) rotate(0)}to{transform:translateY(110vh) rotate(360deg)}}
+  main{position:relative;z-index:1;max-width:460px;margin:0 auto;padding:22px 16px 40px;text-align:center}
+  h1{margin:0;font-size:1.5rem;letter-spacing:-.5px}
+  h1 em{font-style:normal;color:var(--red)}
+  .stage{height:min(62vw,300px);display:flex;align-items:center;justify-content:center;position:relative}
+  #berry{font-size:60px;cursor:pointer;background:none;border:0;line-height:1;padding:0;
+    filter:drop-shadow(0 14px 10px #e03a5f40);transition:font-size .25s cubic-bezier(.3,1.6,.5,1)}
+  #berry.pop{animation:pop .22s}
+  @keyframes pop{50%{transform:scale(.86) rotate(-6deg)}}
+  .plus{position:absolute;font-weight:800;color:var(--red);pointer-events:none;animation:up .8s forwards;font-size:1.4rem}
+  @keyframes up{to{transform:translateY(-90px);opacity:0}}
+  .stats{display:flex;gap:10px;justify-content:center;margin:6px 0 18px}
+  .card{background:#fff;border-radius:18px;padding:10px 16px;box-shadow:0 6px 18px #e03a5f1a;min-width:92px}
+  .card b{display:block;font-size:1.7rem;color:var(--deep)}
+  .card small{color:#a77b86}
+  .cal{background:#fff;border-radius:22px;padding:14px;box-shadow:0 10px 28px #e03a5f1f}
+  .nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-weight:700}
+  .nav button{border:0;background:var(--pink);color:var(--deep);width:34px;height:34px;border-radius:50%;font-size:1rem}
+  .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+  .dow{font-size:.72rem;color:#b08a94;padding:2px 0}
+  .day{aspect-ratio:1;border-radius:11px;font-size:.72rem;color:#8c5a68;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
+  .day b{font-size:.95rem;color:var(--deep)}
+  .day.has{background:var(--pink)}
+  .day.l2{background:#ffadc2}.day.l3{background:#ff7fa0;color:#fff}.day.l3 b{color:#fff}
+  .day.today{outline:2px solid var(--red)}
+  #setup{padding-top:12vh}
+  input{font-size:1.4rem;padding:.7rem;text-align:center;border:2px solid #f783ac;border-radius:16px;width:80%;outline:0}
+  button.go{font-size:1.2rem;padding:.7rem 2rem;margin-top:14px;border:0;border-radius:16px;background:var(--red);color:#fff;font-weight:700;box-shadow:0 8px 16px #e03a5f55}
 </style>
 </head>
 <body>
-<div id="setup" hidden>
-  <h1>🍓 딸기 카운터</h1>
-  <p>이름을 알려주세요</p>
-  <input id="name" placeholder="해린" maxlength="10"><br>
-  <button class="go" onclick="start()">시작!</button>
-</div>
-<div id="game" hidden>
-  <h1 id="title"></h1>
-  <div id="stage"><button id="berry">🍓</button></div>
-  <div id="count"></div>
-  <div id="boxes"></div>
-</div>
+<div class="bg" id="bg"></div>
+<main>
+  <div id="setup" hidden>
+    <div style="font-size:80px">🍓</div>
+    <h1>딸기 <em>카운터</em></h1>
+    <p>누구의 딸기를 셀까요?</p>
+    <input id="name" placeholder="해린" maxlength="10"><br>
+    <button class="go" onclick="start()">시작!</button>
+  </div>
+  <div id="game" hidden>
+    <h1 id="title"></h1>
+    <div class="stage"><button id="berry">🍓</button></div>
+    <div class="stats">
+      <div class="card"><b id="total"></b><small>올해 먹은 딸기</small></div>
+      <div class="card"><b id="boxes"></b><small>박스 (<span id="per"></span>개)</small></div>
+      <div class="card"><b id="todayN"></b><small>오늘</small></div>
+    </div>
+    <div class="cal">
+      <div class="nav"><button onclick="move(-1)">‹</button><span id="month"></span><button onclick="move(1)">›</button></div>
+      <div class="grid" id="grid"></div>
+    </div>
+  </div>
+</main>
 <script>
 const PER_BOX = 20; // 한 박스 = 딸기 20개 (바꾸려면 여기)
 const $ = id => document.getElementById(id);
-let name, n = 0;
+let name, days = {}, today, view; // view = 보고 있는 달 'YYYY-MM'
+
 const api = body => fetch('/api/count', body && {
   method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)
 }).then(r => r.json());
-const sync = d => { n = d.n; name = d.name; if (name) show(); else $('setup').hidden = false; };
+const sync = d => {
+  days = d.days || {}; name = d.name; today = d.today || today;
+  if (!view) view = today.slice(0, 7);
+  if (name) show(); else $('setup').hidden = false;
+};
+const total = () => Object.values(days).reduce((a, b) => a + +b, 0);
 
 function render(){
-  $('title').textContent = `🍓 ${name}의 딸기 🍓`;
-  $('count').textContent = `${n}개`;
-  $('boxes').textContent = `${(n / PER_BOX).toFixed(1)}박스 (${PER_BOX}개 = 1박스)`;
-  // 클릭할수록 커짐, 화면을 넘지 않게 상한
-  $('berry').style.fontSize = Math.min(60 + n * 6, window.innerWidth * 0.9, window.innerHeight * 0.6) + 'px';
+  const n = total();
+  $('title').innerHTML = `🍓 <em>${name}</em>의 딸기 🍓`;
+  $('total').textContent = n;
+  $('boxes').textContent = (n / PER_BOX).toFixed(1);
+  $('per').textContent = PER_BOX;
+  $('todayN').textContent = days[today] || 0;
+  $('berry').style.fontSize = Math.min(60 + n * 6, innerWidth * 0.7, 260) + 'px';
+  calendar();
+}
+function calendar(){
+  const [y, m] = view.split('-').map(Number);
+  $('month').textContent = `${y}년 ${m}월`;
+  const first = new Date(y, m - 1, 1).getDay(), last = new Date(y, m, 0).getDate();
+  let h = '일월화수목금토'.split('').map(d => `<div class="dow">${d}</div>`).join('') + '<div></div>'.repeat(first);
+  for (let d = 1; d <= last; d++) {
+    const key = `${view}-${String(d).padStart(2, '0')}`, c = +days[key] || 0;
+    h += `<div class="day${c ? ' has' : ''}${c >= 5 ? ' l2' : ''}${c >= 10 ? ' l3' : ''}${key === today ? ' today' : ''}">${d}${c ? `<b>${c}</b>` : ''}</div>`;
+  }
+  $('grid').innerHTML = h;
+}
+function move(k){
+  const [y, m] = view.split('-').map(Number), d = new Date(y, m - 1 + k, 1);
+  view = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; calendar();
 }
 function show(){ $('setup').hidden = true; $('game').hidden = false; render(); }
 function start(){ api({name: $('name').value.trim() || '해린'}).then(sync); }
-$('berry').onclick = () => { n++; render(); api({}).then(d => { n = d.n; render(); }); };
+
+$('berry').onclick = e => {
+  days[today] = (+days[today] || 0) + 1; render();
+  const b = $('berry'); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
+  const p = document.createElement('div'); p.className = 'plus'; p.textContent = '+1';
+  p.style.left = 45 + Math.random() * 10 + '%'; p.style.top = '30%';
+  b.parentNode.appendChild(p); setTimeout(() => p.remove(), 800);
+  api({}).then(d => { days = d.days; render(); });
+};
+// 배경 딸기 비
+$('bg').innerHTML = Array.from({length: 10}, (_, i) =>
+  `<span style="left:${i * 10 + Math.random() * 6}%;animation-duration:${14 + Math.random() * 14}s;animation-delay:-${Math.random() * 20}s">🍓</span>`).join('');
 $('setup').hidden = true;
 api().then(sync);
 </script>
