@@ -1,0 +1,25 @@
+// Upstash Redis REST 직접 호출 (의존성 없음). Vercel Marketplace 연결 시 환경변수 자동 등록.
+const URL_ = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
+const TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+
+const redis = async cmds => {
+  const r = await fetch(URL_ + '/pipeline', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + TOKEN },
+    body: JSON.stringify(cmds),
+  });
+  return (await r.json()).map(x => x.result);
+};
+
+// ponytail: 인증 없음 — 누구나 POST 가능. 악용되면 간단한 비밀키 헤더 추가.
+module.exports = async (req, res) => {
+  if (!URL_) return res.status(500).json({ error: 'redis 미연결' });
+  if (req.method === 'POST') {
+    const name = typeof req.body?.name === 'string' ? req.body.name.trim().slice(0, 10) : '';
+    if (name) await redis([['SET', 'name', name]]);
+    else await redis([['INCR', 'n']]);
+  }
+  const [n, name] = await redis([['GET', 'n'], ['GET', 'name']]);
+  res.setHeader('Cache-Control', 'no-store');
+  res.json({ n: +n || 0, name });
+};
