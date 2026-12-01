@@ -21,7 +21,7 @@ const redis = async cmds => {
 
 // ponytail: 인증 없음 — 누구나 POST 가능. 악용되면 간단한 비밀키 헤더 추가.
 module.exports = async (req, res) => {
-  try { await handle(req, res); } catch (e) { res.status(500).json({ error: String(e.message || e) }); }
+  try { await handle(req, res); } catch (e) { res.status(500).json({ error: String(e.message || e) + ' [' + (e.cause?.code || e.cause?.message || '') + '] host=' + (URL_ || '').replace(/^https:\/\//, '') }); }
 };
 const handle = async (req, res) => {
   if (!URL_) return res.status(500).json({ error: 'redis 미연결' });
