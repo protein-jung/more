@@ -1,6 +1,12 @@
 // Upstash Redis REST 직접 호출 (의존성 없음). Vercel Marketplace 연결 시 환경변수 자동 등록.
-const URL_ = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-const TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+// REDIS_URL(rediss://default:토큰@호스트:6379) → Upstash REST 주소/토큰으로 변환 (같은 DB, 의존성 없음)
+let URL_ = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
+let TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+if (!URL_ && process.env.REDIS_URL) {
+  const u = new URL(process.env.REDIS_URL);
+  URL_ = 'https://' + u.hostname;
+  TOKEN = decodeURIComponent(u.password);
+}
 
 const redis = async cmds => {
   const r = await fetch(URL_ + '/pipeline', {
