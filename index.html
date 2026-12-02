@@ -54,8 +54,10 @@
   <div id="setup" hidden>
     <div style="font-size:80px">🍓</div>
     <h1>딸기 <em>카운터</em></h1>
-    <p>누구의 딸기를 셀까요?</p>
-    <input id="name" placeholder="해린" maxlength="10"><br>
+    <p>이름과 비밀번호(숫자 4자리)를 넣어주세요<br><small>처음이면 새로 만들어져요</small></p>
+    <input id="name" placeholder="이름" maxlength="10"><br>
+    <input id="pin" type="password" inputmode="numeric" pattern="\\d*" maxlength="4" placeholder="••••" style="margin-top:10px;letter-spacing:.5em"><br>
+    <div id="err" style="color:var(--red);min-height:1.4em;margin-top:8px;font-size:.9rem"></div>
     <button class="go" onclick="start()">시작!</button>
   </div>
   <div id="game" hidden>
@@ -71,6 +73,7 @@
       <div class="grid" id="grid"></div>
       <div id="detail"></div>
     </div>
+    <p style="margin-top:16px"><a href="#" onclick="logout();return false" style="color:#b08a94;font-size:.8rem">다른 이름으로 열기</a></p>
   </div>
 </main>
 <script>
@@ -78,13 +81,20 @@ const PER_BOX = 20; // 한 박스 = 딸기 20개 (바꾸려면 여기)
 const $ = id => document.getElementById(id);
 let name, days = {}, clicks = [], today, view, sel; // view = 보고 있는 달 'YYYY-MM'
 
-const api = body => fetch('/api/count', body && {
-  method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)
-}).then(r => r.json());
+let creds = JSON.parse(localStorage.creds || 'null'); // {name, pin}
+const api = async body => {
+  const r = await fetch('/api/count', {
+    method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({...creds, ...body})
+  });
+  const d = await r.json();
+  if (!r.ok) throw d;
+  return d;
+};
+const logout = () => { localStorage.removeItem('creds'); location.reload(); };
 const sync = d => {
   days = d.days || {}; clicks = d.clicks || []; name = d.name; today = d.today || today;
   if (!view) { view = today.slice(0, 7); sel = today; }
-  if (name) show(); else $('setup').hidden = false;
+  show();
 };
 const total = () => Object.values(days).reduce((a, b) => a + +b, 0);
 
@@ -123,7 +133,11 @@ function move(k){
   view = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; calendar();
 }
 function show(){ $('setup').hidden = true; $('game').hidden = false; render(); }
-function start(){ api({name: $('name').value.trim() || '해린'}).then(sync); }
+function start(){
+  creds = {name: $('name').value.trim(), pin: $('pin').value};
+  api().then(d => { localStorage.creds = JSON.stringify(creds); sync(d); })
+    .catch(e => { $('err').textContent = e.error || '연결에 문제가 있어요'; });
+}
 
 $('berry').onclick = e => {
   days[today] = (+days[today] || 0) + 1; clicks.push(Date.now()); render();
@@ -131,13 +145,13 @@ $('berry').onclick = e => {
   const p = document.createElement('div'); p.className = 'plus'; p.textContent = '+1';
   p.style.left = 45 + Math.random() * 10 + '%'; p.style.top = '30%';
   b.parentNode.appendChild(p); setTimeout(() => p.remove(), 800);
-  api({}).then(d => { days = d.days; clicks = d.clicks; render(); });
+  api({click: true}).then(d => { days = d.days; clicks = d.clicks; render(); });
 };
 // 배경 딸기 비
 $('bg').innerHTML = Array.from({length: 10}, (_, i) =>
   `<span style="left:${i * 10 + Math.random() * 6}%;animation-duration:${14 + Math.random() * 14}s;animation-delay:-${Math.random() * 20}s">🍓</span>`).join('');
-$('setup').hidden = true;
-api().then(sync);
+if (creds) api().then(sync).catch(() => { $('setup').hidden = false; });
+else $('setup').hidden = false;
 </script>
 </body>
 </html>
