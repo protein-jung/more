@@ -25,11 +25,11 @@ module.exports = async (req, res) => {
     if (req.method === 'POST') {
       const name = typeof req.body?.name === 'string' ? req.body.name.trim().slice(0, 10) : '';
       if (name) await r.set('name', name);
-      else await r.hIncrBy('days', today(), 1);
+      else await Promise.all([r.hIncrBy('days', today(), 1), r.rPush('clicks', String(Date.now()))]); // 클릭 시각(epoch ms)
     }
-    const [days, name] = await Promise.all([r.hGetAll('days'), r.get('name')]);
+    const [days, name, clicks] = await Promise.all([r.hGetAll('days'), r.get('name'), r.lRange('clicks', 0, -1)]);
     res.setHeader('Cache-Control', 'no-store');
-    res.json({ days, name, today: today() });
+    res.json({ days, name, clicks: clicks.map(Number), today: today() });
   } catch (e) {
     res.status(500).json({ error: String(e.message || e) });
   }
