@@ -16,12 +16,27 @@
   main{position:relative;z-index:1;max-width:460px;margin:0 auto;padding:22px 16px 40px;text-align:center}
   h1{margin:0;font-size:1.5rem;letter-spacing:-.5px}
   h1 em{font-style:normal;color:var(--red)}
-  .stage{height:min(62vw,300px);display:flex;align-items:center;justify-content:center;position:relative}
-  #berry{font-size:60px;cursor:pointer;background:none;border:0;line-height:1;padding:0;
-    filter:drop-shadow(0 14px 10px #e03a5f40);transition:font-size .25s cubic-bezier(.3,1.6,.5,1)}
+  .stage{position:relative;height:min(calc(100vw - 32px),400px);border-radius:26px;overflow:hidden;margin-bottom:14px;
+    background:linear-gradient(#bfe6ff 0,#e8f7ff 45%,transparent 45%);box-shadow:0 10px 28px #4caf6a33}
+  .stage::before{content:"";position:absolute;left:0;right:0;bottom:0;height:34%;
+    background:repeating-linear-gradient(0deg,#7a4b2a 0 6px,#8d5b34 6px 14px),#8d5b34;border-top:10px solid #6cc070}
+  .sun{position:absolute;top:10px;right:16px;font-size:34px;animation:spin 30s linear infinite}
+  .cloud{position:absolute;font-size:30px;opacity:.9;animation:drift 22s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes drift{from{transform:translateX(-60px)}to{transform:translateX(calc(100vw))}}
+  .plant{position:absolute;bottom:4px;font-size:20px;opacity:.8}
+  #berry{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);font-size:60px;cursor:pointer;background:none;border:0;line-height:1;padding:0;
+    filter:drop-shadow(0 14px 10px #e03a5f40);transition:font-size .3s cubic-bezier(.3,1.6,.5,1);z-index:2}
   #berry.pop{animation:pop .22s}
-  @keyframes pop{50%{transform:scale(.86) rotate(-6deg)}}
-  .plus{position:absolute;font-weight:800;color:var(--red);pointer-events:none;animation:up .8s forwards;font-size:1.4rem}
+  @keyframes pop{50%{transform:translate(-50%,-50%) scale(.88) rotate(-6deg)}}
+  .baby{position:absolute;font-size:24px;transform:translate(-50%,-50%);z-index:1;pointer-events:none;
+    transition:left .55s cubic-bezier(.2,1.5,.4,1),top .55s cubic-bezier(.2,1.5,.4,1),transform .5s,opacity .5s}
+  .baby.in{transform:translate(-50%,-50%) scale(.2);opacity:0}
+  #baskets{position:absolute;left:8px;right:8px;bottom:8px;display:flex;flex-wrap:wrap;justify-content:center;gap:2px;z-index:2;font-size:24px;line-height:1.1;
+    text-shadow:0 2px 3px #0003}
+  #baskets .new{animation:drop .6s cubic-bezier(.3,1.6,.5,1)}
+  @keyframes drop{from{transform:translateY(-120px) scale(.3);opacity:0}}
+  .plus{position:absolute;font-weight:800;color:var(--red);pointer-events:none;animation:up .8s forwards;font-size:1.4rem;z-index:3}
   @keyframes up{to{transform:translateY(-90px);opacity:0}}
   .stats{display:flex;gap:10px;justify-content:center;margin:6px 0 18px}
   .card{background:#fff;border-radius:18px;padding:10px 16px;box-shadow:0 6px 18px #e03a5f1a;min-width:92px}
@@ -62,7 +77,12 @@
   </div>
   <div id="game" hidden>
     <h1 id="title"></h1>
-    <div class="stage"><button id="berry">🍓</button></div>
+    <div class="stage" id="stage">
+      <span class="sun">☀️</span><span class="cloud" style="top:14px">☁️</span><span class="cloud" style="top:48px;animation-delay:-11s">☁️</span>
+      <span class="plant" style="left:6%">🌱</span><span class="plant" style="left:93%">🌿</span><span class="plant" style="left:30%">🌱</span><span class="plant" style="left:68%">🌱</span>
+      <button id="berry">🍓</button>
+      <div id="baskets" title="10개 = 🧺 1개"></div>
+    </div>
     <div class="stats">
       <div class="card"><b id="total"></b><small>올해 먹은 딸기</small></div>
       <div class="card"><b id="boxes"></b><small>박스 (<span id="per"></span>개)</small></div>
@@ -105,9 +125,52 @@ function render(){
   $('boxes').textContent = (n / PER_BOX).toFixed(1);
   $('per').textContent = PER_BOX;
   $('todayN').textContent = days[today] || 0;
-  $('berry').style.fontSize = Math.min(60 + n * 6, innerWidth * 0.7, 260) + 'px';
+  if (!merging) { farm(); baskets(); }
   calendar();
 }
+
+// ---- 농장: 낱개(n%10)는 큰 딸기 둘레의 아기 딸기, 10개마다 🧺 하나로 합쳐짐 ----
+let slots = [], merging = false;
+const geo = () => {
+  const st = $('stage'), W = st.clientWidth, H = st.clientHeight, cx = W / 2, cy = H * 0.45;
+  const rmax = Math.max(60, Math.min(W / 2 - 22, cy - 22, H * 0.72 - cy));
+  return { cx, cy, rmax, size: Math.min(56 + total() * 2.5, 2 * (rmax - 34)) };
+};
+function place(el, i, g) {
+  const a = i / 10 * 2 * Math.PI - Math.PI / 2, r = Math.min(g.size / 2 + 34, g.rmax);
+  el.style.left = g.cx + r * Math.cos(a) + 'px'; el.style.top = g.cy + r * Math.sin(a) + 'px';
+}
+function addBaby(animate) {
+  const g = geo(), el = document.createElement('span');
+  el.className = 'baby'; el.textContent = '🍓';
+  el.style.left = g.cx + 'px'; el.style.top = g.cy + 'px';           // 큰 딸기에서 출발
+  if (!animate) el.style.transition = 'none';
+  $('stage').appendChild(el); slots.push(el);
+  void el.offsetWidth; el.style.transition = ''; place(el, slots.length - 1, g);
+}
+function farm() {
+  const g = geo(), target = total() % 10;
+  $('berry').style.fontSize = g.size + 'px';
+  while (slots.length > target) slots.pop().remove();
+  while (slots.length < target) addBaby(false);
+  slots.forEach((el, i) => place(el, i, g));
+}
+let lastT = -1;
+function baskets(fresh) {
+  const t = Math.floor(total() / 10), shown = Math.min(t, 14);
+  if (t === lastT && !fresh) return; lastT = t;
+  $('baskets').innerHTML = Array.from({length: shown}, (_, i) =>
+    `<span class="${fresh && i === shown - 1 ? 'new' : ''}">🧺</span>`).join('') + (t > shown ? `<b style="font-size:1rem;color:#fff">×${t}</b>` : '');
+}
+function merge() {                                                    // 10개 → 🧺 1개 (10번째가 자리 잡은 뒤 가운데로 모임)
+  merging = true;
+  setTimeout(() => {
+    const g = geo();
+    slots.forEach(el => { el.style.left = g.cx + 'px'; el.style.top = g.cy + 'px'; el.classList.add('in'); });
+    setTimeout(() => { slots.forEach(el => el.remove()); slots = []; merging = false; baskets(true); farm(); }, 600);
+  }, 650);
+}
+addEventListener('resize', () => { if (!$('game').hidden && !merging) farm(); });
 function calendar(){
   const [y, m] = view.split('-').map(Number);
   $('month').textContent = `${y}년 ${m}월`;
@@ -140,7 +203,9 @@ function start(){
 }
 
 $('berry').onclick = e => {
-  days[today] = (+days[today] || 0) + 1; clicks.push(Date.now()); render();
+  days[today] = (+days[today] || 0) + 1; clicks.push(Date.now());
+  if (!merging && slots.length === 9 && total() % 10 === 0) { addBaby(true); merge(); render(); }
+  else render();
   const b = $('berry'); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
   const p = document.createElement('div'); p.className = 'plus'; p.textContent = '+1';
   p.style.left = 45 + Math.random() * 10 + '%'; p.style.top = '30%';
