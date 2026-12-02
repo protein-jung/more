@@ -150,6 +150,10 @@ $('berry').onclick = e => {
 // 배경 딸기 비
 $('bg').innerHTML = Array.from({length: 10}, (_, i) =>
   `<span style="left:${i * 10 + Math.random() * 6}%;animation-duration:${14 + Math.random() * 14}s;animation-delay:-${Math.random() * 20}s">🍓</span>`).join('');
+// 이름 엔터 → PIN 칸으로, PIN 4자리가 채워지면 바로 시작
+$('name').onkeydown = e => { if (e.key === 'Enter') $('pin').focus(); };
+$('pin').oninput = e => { e.target.value = e.target.value.replace(/\D/g, ''); if (e.target.value.length === 4 && $('name').value.trim()) start(); };
+$('pin').onkeydown = e => { if (e.key === 'Enter') start(); };
 if (creds) api().then(sync).catch(() => { $('setup').hidden = false; });
 else $('setup').hidden = false;
 </script>
