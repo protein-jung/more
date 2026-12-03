@@ -3,130 +3,124 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<title>딸기 농장 🍓</title>
-<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<title>딸기 기록장</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500;1,600&family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
 <style>
-  :root{--red:#ff5a7e;--deep:#d63a60;--pink:#ffd9e4;--rose:#ffb3c8;--mint:#bfeab0;--ink:#7a3a4e}
+  :root{--bg:#f4ebe8;--paper:#fbf6f3;--wine:#a9304b;--wine-d:#7d1f37;--sage:#6e8f6a;--sage-d:#4e6b58;--ink:#3a2330;--mute:#9a8088;--line:#e3d3d0;--kraft:#d8c2a0;--rose:#ebcfd2}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  body{margin:0;min-height:100vh;font-family:"Jua","Apple SD Gothic Neo",system-ui,sans-serif;color:var(--ink);
-    background:radial-gradient(#ffd0de 2px,transparent 2.6px) 0 0/24px 24px,#fff1f6;user-select:none;overflow-x:hidden}
-  .fall{position:fixed;inset:0;pointer-events:none;z-index:0}
-  .fall span{position:absolute;opacity:.35;font-size:22px;animation:fall linear infinite}
-  @keyframes fall{from{transform:translateY(-10vh) rotate(0)}to{transform:translateY(110vh) rotate(360deg)}}
-  main{position:relative;z-index:1;max-width:460px;margin:0 auto;padding:18px 16px 40px;text-align:center}
-  h1{margin:0;font-weight:400}
-  .banner{display:inline-block;background:#fff;border:3px dashed var(--rose);border-radius:999px;padding:8px 22px;font-size:1.35rem;
-    box-shadow:0 6px 0 #ffc2d3;margin-bottom:14px}
-  .banner em{font-style:normal;color:var(--deep)}
+  body{margin:0;min-height:100vh;background:radial-gradient(circle at 15% 0,#fbefec 0,transparent 50%),var(--bg);color:var(--ink);
+    font-family:"Gowun Dodum","Apple SD Gothic Neo",system-ui,sans-serif;user-select:none;overflow-x:hidden}
+  main{max-width:460px;margin:0 auto;padding:26px 20px 48px}
+  h1{margin:0;font-family:"Gowun Batang",serif;font-weight:700}
+  .num{font-family:"Cormorant Garamond",serif;font-style:italic;font-weight:600}
 
-  /* ---------- 농장 ---------- */
-  .stage{position:relative;height:min(calc(100vw - 32px),400px);border-radius:32px;overflow:hidden;margin-bottom:16px;
-    background:linear-gradient(#ffd9ea 0,#fff0e0 62%);border:5px solid #fff;box-shadow:0 0 0 3px var(--rose),0 14px 30px #ff5a7e33}
-  .rainbow{position:absolute;left:12%;top:25%;width:76%;height:37%;opacity:.85;
-    background:radial-gradient(ellipse 50% 100% at 50% 100%,transparent 52%,#ffb3c1 52% 58%,#ffd6a5 58% 64%,#fdffb6 64% 70%,#caffbf 70% 76%,#9bf6ff 76% 82%,transparent 82%);
-    clip-path:inset(0 0 0 0)}
-  .cloud{position:absolute;width:64px;height:22px;background:#fff;border-radius:22px;animation:drift 26s linear infinite;box-shadow:0 4px 0 #ffe6ef}
-  .cloud::before,.cloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
-  .cloud::before{width:30px;height:30px;left:10px;top:-14px}.cloud::after{width:24px;height:24px;left:34px;top:-10px}
-  @keyframes drift{from{transform:translateX(-90px)}to{transform:translateX(calc(100vw))}}
-  .sun{position:absolute;top:8px;right:12px;font-size:34px;animation:bob 3s ease-in-out infinite}
-  .tw{position:absolute;font-size:16px;animation:tw 2.4s ease-in-out infinite}
-  @keyframes tw{50%{transform:scale(.4);opacity:.3}}
-  .hill{position:absolute;left:-10%;right:-10%;border-radius:50% 50% 0 0/100% 100% 0 0}
-  .hill.a{bottom:0;height:40%;background:#c9efb8}
-  .hill.b{bottom:0;height:30%;left:-30%;right:25%;background:#aee59a}
-  .deco{position:absolute;font-size:20px}
+  header{margin-bottom:16px}
+  .eyebrow{font-size:.78rem;letter-spacing:.14em;color:var(--sage-d);display:flex;align-items:center;gap:10px;margin-bottom:4px}
+  .eyebrow::after{content:"";flex:1;height:1px;background:var(--line)}
+  #title{font-size:1.85rem;line-height:1.2;letter-spacing:-.02em}
+  #title em{font-style:normal;color:var(--wine)}
+
+  /* ---------- 그림판(농장) ---------- */
+  .stage{position:relative;height:min(calc(100vw - 40px),400px);overflow:hidden;margin-bottom:22px;border-radius:6px;
+    background:radial-gradient(ellipse at 50% 40%,#fdf9f6 0,#f7ece8 70%);
+    box-shadow:0 0 0 1px var(--line),0 0 0 8px var(--paper),0 0 0 9px var(--line),0 18px 34px -18px #5a2a3a55}
+  .stage::before{content:"";position:absolute;left:0;right:0;bottom:0;height:24%;background:linear-gradient(#ead9d2,#e2cfc6);border-top:1px solid #d3bdb3}
+  .cap{position:absolute;top:14px;left:0;right:0;text-align:center;font-size:.95rem;color:var(--mute);letter-spacing:.04em}
   #berry{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);width:60px;height:60px;cursor:pointer;background:none;border:0;padding:0;
-    filter:drop-shadow(0 12px 8px #d63a6033);transition:width .3s cubic-bezier(.3,1.6,.5,1),height .3s cubic-bezier(.3,1.6,.5,1);z-index:2}
-  #berry svg{width:100%;height:100%;display:block;animation:bob 2.6s ease-in-out infinite}
-  #berry.pop{animation:pop .24s}
-  @keyframes pop{50%{transform:translate(-50%,-50%) scale(.86,.92) rotate(-6deg)}}
-  @keyframes bob{50%{transform:translateY(-4px)}}
-  .happy,.happy-on .eyes{display:none}.happy-on .happy{display:inline}
+    filter:drop-shadow(0 14px 10px #7d1f3730);transition:width .3s cubic-bezier(.3,1.5,.5,1),height .3s cubic-bezier(.3,1.5,.5,1);z-index:2}
+  #berry svg{width:100%;height:100%;display:block}
+  #berry:focus-visible{outline:2px solid var(--sage-d);outline-offset:6px;border-radius:50%}
+  #berry.pop{animation:pop .26s}
+  @keyframes pop{50%{transform:translate(-50%,-50%) scale(.92,.95)}}
   .baby{position:absolute;width:30px;height:30px;transform:translate(-50%,-50%);z-index:1;pointer-events:none;
-    transition:left .55s cubic-bezier(.2,1.5,.4,1),top .55s cubic-bezier(.2,1.5,.4,1),transform .5s,opacity .5s;filter:drop-shadow(0 3px 2px #d63a6030)}
+    transition:left .55s cubic-bezier(.2,1.4,.4,1),top .55s cubic-bezier(.2,1.4,.4,1),transform .5s,opacity .5s;filter:drop-shadow(0 3px 2px #7d1f3730)}
   .baby svg{width:100%;height:100%;display:block}
   .baby.in{transform:translate(-50%,-50%) scale(.2);opacity:0}
-  #baskets{position:absolute;left:8px;right:8px;bottom:6px;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:0 2px;z-index:2}
-  #baskets svg{width:32px;height:30px}
-  #baskets .new{animation:drop .65s cubic-bezier(.3,1.6,.5,1)}
-  #baskets b{font-weight:400;font-size:1.1rem;color:#fff;text-shadow:0 2px 0 var(--deep);margin-left:4px}
-  @keyframes drop{from{transform:translateY(-130px) scale(.3);opacity:0}}
-  .fx{position:absolute;left:50%;top:45%;pointer-events:none;z-index:3;animation:fx .9s ease-out forwards;font-size:20px}
-  @keyframes fx{to{transform:translate(var(--dx),var(--dy)) scale(1.25) rotate(40deg);opacity:0}}
-  .plus{position:absolute;pointer-events:none;z-index:3;animation:up .8s forwards;font-size:1.3rem;color:#fff;background:var(--red);
-    border-radius:999px;padding:0 10px;box-shadow:0 3px 0 var(--deep)}
-  @keyframes up{to{transform:translateY(-90px);opacity:0}}
+  #baskets{position:absolute;left:10px;right:10px;bottom:8px;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:0 3px;z-index:2}
+  #baskets svg{width:34px;height:30px;display:block}
+  #baskets .new{animation:drop .6s cubic-bezier(.3,1.3,.5,1)}
+  #baskets b{font-family:"Cormorant Garamond",serif;font-style:italic;font-weight:600;font-size:1.2rem;color:var(--wine-d);margin-left:6px}
+  @keyframes drop{from{transform:translateY(-120px);opacity:0}}
+  .ripple{position:absolute;left:50%;top:45%;width:80px;height:80px;margin:-40px 0 0 -40px;border:1.5px solid var(--wine);border-radius:50%;
+    pointer-events:none;z-index:1;animation:rip .7s ease-out forwards}
+  @keyframes rip{to{transform:scale(2.6);opacity:0}}
+  .plus{position:absolute;pointer-events:none;z-index:3;animation:up .9s ease-out forwards;font-family:"Cormorant Garamond",serif;font-style:italic;font-weight:600;font-size:1.6rem;color:var(--wine)}
+  @keyframes up{to{transform:translateY(-70px);opacity:0}}
 
-  /* ---------- 카드·달력 ---------- */
-  .stats{display:flex;gap:10px;justify-content:center;margin-bottom:16px}
-  .card{flex:1;background:#fff;border:3px solid var(--pink);border-radius:22px;padding:8px 6px;box-shadow:0 5px 0 var(--pink)}
-  .card i{font-style:normal;font-size:1.1rem}
-  .card b{display:block;font-weight:400;font-size:1.7rem;color:var(--deep);line-height:1.1}
-  .card small{color:#b98a99;font-size:.72rem}
-  .cal{background:#fff;border:3px solid var(--pink);border-radius:26px;padding:14px;box-shadow:0 6px 0 var(--pink)}
-  .nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:1.15rem}
-  .nav button{border:0;background:var(--pink);color:var(--deep);width:36px;height:36px;border-radius:50%;font-size:1.1rem;font-family:inherit;box-shadow:0 3px 0 var(--rose)}
-  .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
-  .dow{font-size:.75rem;color:#c79aa9;padding:2px 0}
-  .day{position:relative;aspect-ratio:1;border-radius:14px;font-size:.78rem;color:#9a6577;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;cursor:pointer;background:#fff8fa}
-  .day b{font-weight:400;font-size:.72rem;color:var(--deep)}
-  .day.has{background:var(--pink)}.day.l2{background:#ffb8cb}.day.l3{background:#ff8fab;color:#fff}.day.l3 b{color:#fff}
-  .day.today::after{content:"💗";position:absolute;top:-6px;right:-3px;font-size:.8rem}
-  .day.sel{box-shadow:0 0 0 2px var(--deep) inset}
-  #detail{margin-top:12px;text-align:left;font-size:.9rem}
-  #detail h3{margin:0 0 8px;font-weight:400;font-size:1rem;color:var(--deep)}
-  #detail span{display:inline-block;background:var(--pink);color:var(--deep);border-radius:999px;padding:3px 11px;margin:0 5px 6px 0;font-size:.82rem}
-  #detail p{margin:0;color:#c79aa9}
+  /* ---------- 숫자 ---------- */
+  .stats{display:flex;margin-bottom:26px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .stat{flex:1;padding:12px 4px 10px;text-align:center}
+  .stat+.stat{border-left:1px solid var(--line)}
+  .stat b{display:block;font-family:"Cormorant Garamond",serif;font-style:italic;font-weight:600;font-size:2.3rem;line-height:1;color:var(--wine)}
+  .stat small{color:var(--mute);font-size:.76rem;letter-spacing:.03em}
+
+  /* ---------- 달력 ---------- */
+  .calhead{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px}
+  .calhead h2{margin:0;font-family:"Gowun Batang",serif;font-size:1.15rem}
+  .calhead div{display:flex;gap:6px}
+  .calhead button{border:1px solid var(--line);background:transparent;color:var(--ink);width:32px;height:32px;border-radius:50%;font-size:1rem;font-family:inherit;cursor:pointer}
+  .calhead button:hover{background:var(--paper)}
+  .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+  .dow{font-size:.72rem;color:var(--mute);padding:4px 0;letter-spacing:.06em}
+  .day{position:relative;aspect-ratio:1;border-radius:50%;font-size:.82rem;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;cursor:pointer;color:var(--ink)}
+  .day b{font-family:"Cormorant Garamond",serif;font-style:italic;font-weight:600;font-size:.82rem;color:var(--wine)}
+  .day.has{background:var(--rose)}.day.l2{background:#d98796}.day.l2 b{color:#fff}.day.l3{background:var(--wine);color:#fff}.day.l3 b{color:#fff}
+  .day.today::after{content:"";position:absolute;bottom:3px;width:4px;height:4px;border-radius:50%;background:var(--sage-d)}
+  .day.sel{box-shadow:0 0 0 1.5px var(--ink)}
+  #detail{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);text-align:left}
+  #detail h3{margin:0 0 10px;font-family:"Gowun Batang",serif;font-size:1rem}
+  #detail h3 .num{color:var(--wine);font-size:1.3rem}
+  #detail span{display:inline-block;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:2px 12px;margin:0 6px 6px 0;font-size:.82rem}
+  #detail p{margin:0;color:var(--mute);font-size:.88rem}
+  .out{margin-top:22px;text-align:center}
+  .out a{color:var(--mute);font-size:.8rem;text-decoration:underline;text-underline-offset:3px}
 
   /* ---------- 로그인 ---------- */
-  #setup{padding-top:8vh}
-  #setup .big{width:130px;height:130px;margin:0 auto}
-  #setup .big svg{width:100%;height:100%;animation:bob 2s ease-in-out infinite}
-  input{font:inherit;font-size:1.3rem;padding:.65rem;text-align:center;border:3px solid var(--rose);border-radius:999px;width:78%;outline:0;background:#fff;color:var(--ink)}
-  input:focus{border-color:var(--red)}
-  button.go{font:inherit;font-size:1.25rem;padding:.65rem 2.4rem;margin-top:14px;border:0;border-radius:999px;background:linear-gradient(#ff7b98,#ff5a7e);color:#fff;box-shadow:0 6px 0 var(--deep)}
-  button.go:active{transform:translateY(3px);box-shadow:0 3px 0 var(--deep)}
+  #setup{padding-top:6vh;text-align:center}
+  #setup .big{width:150px;height:150px;margin:0 auto 4px;filter:drop-shadow(0 16px 10px #7d1f3730)}
+  #setup .big svg{width:100%;height:100%}
+  #setup h1{font-size:1.9rem;margin:8px 0 6px}
+  #setup p{color:var(--mute);font-size:.92rem;line-height:1.6;margin:0 0 20px}
+  input{font:inherit;font-size:1.15rem;padding:.55rem .2rem;text-align:center;border:0;border-bottom:1.5px solid var(--kraft);border-radius:0;width:64%;outline:0;background:transparent;color:var(--ink)}
+  input:focus{border-bottom-color:var(--wine)}
+  button.go{font:inherit;font-size:1.05rem;letter-spacing:.08em;padding:.7rem 2.6rem;margin-top:22px;border:0;border-radius:4px;background:var(--wine);color:#fff;cursor:pointer}
+  button.go:hover{background:var(--wine-d)}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute"><defs>
-  <radialGradient id="gb" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#ff9db3"/><stop offset=".55" stop-color="#ff6384"/><stop offset="1" stop-color="#f04a72"/></radialGradient>
+  <radialGradient id="gb" cx=".35" cy=".3" r=".95"><stop offset="0" stop-color="#d4506b"/><stop offset=".6" stop-color="#b83451"/><stop offset="1" stop-color="#972641"/></radialGradient>
 </defs></svg>
-<div class="fall" id="fall"></div>
 <main>
   <div id="setup" hidden>
     <div class="big" id="bigBerry"></div>
-    <h1 class="banner" style="margin-top:8px">💗 딸기 <em>농장</em> 💗</h1>
-    <p>이름과 비밀번호(숫자 4자리)를 넣어주세요<br><small>처음이면 새로 만들어져요</small></p>
-    <input id="name" placeholder="이름" maxlength="10"><br>
-    <input id="pin" type="password" inputmode="numeric" pattern="\\d*" maxlength="4" placeholder="••••" style="margin-top:10px;letter-spacing:.5em"><br>
-    <div id="err" style="color:var(--deep);min-height:1.4em;margin-top:8px;font-size:.95rem"></div>
-    <button class="go" onclick="start()">시작!</button>
+    <h1>딸기 기록장</h1>
+    <p>이름과 숫자 4자리 비밀번호로 열어요.<br>처음이면 새 기록장이 만들어져요.</p>
+    <input id="name" placeholder="이름" maxlength="10" autocomplete="off"><br>
+    <input id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="····" style="margin-top:6px;letter-spacing:.5em"><br>
+    <div id="err" style="color:var(--wine);min-height:1.4em;margin-top:10px;font-size:.9rem"></div>
+    <button class="go" onclick="start()">열기</button>
   </div>
   <div id="game" hidden>
-    <h1 class="banner" id="title"></h1>
+    <header>
+      <div class="eyebrow"><span id="yr"></span></div>
+      <h1 id="title"></h1>
+    </header>
     <div class="stage" id="stage">
-      <div class="rainbow"></div>
-      <span class="sun">🌞</span><span class="cloud" style="top:16px"></span><span class="cloud" style="top:56px;animation-delay:-13s;transform:scale(.8)"></span>
-      <span class="tw" style="left:10%;top:30%">✨</span><span class="tw" style="left:86%;top:36%;animation-delay:-1s">✨</span><span class="tw" style="left:22%;top:12%;animation-delay:-.5s">⭐</span>
-      <div class="hill b"></div><div class="hill a"></div>
-      <span class="deco" style="left:5%;bottom:30%">🌸</span><span class="deco" style="left:90%;bottom:32%">🌷</span>
-      <span class="deco" style="left:20%;bottom:20%;font-size:16px">🌼</span><span class="deco" style="left:76%;bottom:22%;font-size:16px">🌸</span>
-      <button id="berry"></button>
+      <div class="cap num">Fragaria × ananassa</div>
+      <button id="berry" aria-label="딸기 먹기"></button>
       <div id="baskets" title="10개 = 바구니 1개"></div>
     </div>
     <div class="stats">
-      <div class="card"><i>🍓</i><b id="total"></b><small>올해 먹은 딸기</small></div>
-      <div class="card"><i>📦</i><b id="boxes"></b><small>박스 (<span id="per"></span>개)</small></div>
-      <div class="card"><i>🌷</i><b id="todayN"></b><small>오늘</small></div>
+      <div class="stat"><b id="total"></b><small>먹은 딸기</small></div>
+      <div class="stat"><b id="boxes"></b><small>박스 (<span id="per"></span>개)</small></div>
+      <div class="stat"><b id="todayN"></b><small>오늘</small></div>
     </div>
-    <div class="cal">
-      <div class="nav"><button onclick="move(-1)">‹</button><span id="month"></span><button onclick="move(1)">›</button></div>
-      <div class="grid" id="grid"></div>
-      <div id="detail"></div>
-    </div>
-    <p style="margin-top:16px"><a href="#" onclick="logout();return false" style="color:#c79aa9;font-size:.8rem">다른 이름으로 열기</a></p>
+    <div class="calhead"><h2 id="month"></h2><div><button onclick="move(-1)" aria-label="이전 달">‹</button><button onclick="move(1)" aria-label="다음 달">›</button></div></div>
+    <div class="grid" id="grid"></div>
+    <div id="detail"></div>
+    <p class="out"><a href="#" onclick="logout();return false">다른 이름으로 열기</a></p>
   </div>
 </main>
 <script>
@@ -134,28 +128,22 @@ const PER_BOX = 20; // 한 박스 = 딸기 20개 (바꾸려면 여기)
 const $ = id => document.getElementById(id);
 let name, days = {}, clicks = [], today, view, sel; // view = 보고 있는 달 'YYYY-MM'
 
-// ---- 귀여운 딸기 캐릭터(SVG) ----
-const SEEDS = [[30,40],[50,36],[70,40],[24,56],[42,52],[58,52],[76,56],[34,72],[50,70],[66,72],[50,84]];
+// ---- 식물 세밀화풍 딸기(SVG) ----
+const SEEDS = [[30,42],[50,38],[70,42],[23,58],[41,55],[59,55],[77,58],[33,73],[50,71],[67,73],[50,85]];
 const berrySVG = () => `<svg viewBox="0 0 100 100">
-  <path d="M50 94C22 82 7 58 11 38 15 21 31 15 50 20c19-5 35 1 39 18 4 20-11 44-39 56z" fill="url(#gb)"/>
-  <ellipse cx="30" cy="34" rx="9" ry="5" fill="#fff" opacity=".45" transform="rotate(-30 30 34)"/>
-  ${SEEDS.map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="1.7" ry="2.6" fill="#ffe9a8"/>`).join('')}
-  <g fill="#6fd08c" stroke="#45b266" stroke-width="1.2" stroke-linejoin="round">
-    <path d="M50 22C38 4 22 8 20 17c12-2 22 2 30 5z"/><path d="M50 22C62 4 78 8 80 17c-12-2-22 2-30 5z"/>
-    <path d="M50 22C42 10 48 2 52 0c2 8 1 14-2 22z"/></g>
-  <g class="eyes"><ellipse cx="36" cy="55" rx="5.2" ry="6.6" fill="#4a2230"/><ellipse cx="64" cy="55" rx="5.2" ry="6.6" fill="#4a2230"/>
-    <circle cx="34.4" cy="52.4" r="2.1" fill="#fff"/><circle cx="62.4" cy="52.4" r="2.1" fill="#fff"/></g>
-  <g class="happy" fill="none" stroke="#4a2230" stroke-width="3.2" stroke-linecap="round">
-    <path d="M30 57Q36 48 42 57"/><path d="M58 57Q64 48 70 57"/></g>
-  <ellipse cx="25" cy="66" rx="6.5" ry="3.8" fill="#ff8fab" opacity=".85"/><ellipse cx="75" cy="66" rx="6.5" ry="3.8" fill="#ff8fab" opacity=".85"/>
-  <path d="M44 65Q50 73 56 65" fill="#fff" stroke="#4a2230" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M50 94C22 82 7 58 11 38 15 21 31 15 50 20c19-5 35 1 39 18 4 20-11 44-39 56z" fill="url(#gb)" stroke="#7d1f37" stroke-width="1"/>
+  <path d="M24 30c-5 10-4 22 2 33M76 34c5 12 3 26-4 36M60 78c-5 5-8 8-10 10" fill="none" stroke="#7d1f37" stroke-width=".8" opacity=".35" stroke-linecap="round"/>
+  <ellipse cx="31" cy="35" rx="8" ry="4" fill="#fff" opacity=".28" transform="rotate(-32 31 35)"/>
+  ${SEEDS.map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="1.5" ry="2.5" fill="#e8c872" stroke="#b48a2e" stroke-width=".4"/>`).join('')}
+  <g fill="#6e8f6a" stroke="#4e6b58" stroke-width="1" stroke-linejoin="round">
+    <path d="M50 23C38 5 22 9 19 19c12-2 22 1 31 4z"/><path d="M50 23C62 5 78 9 81 19c-12-2-22 1-31 4z"/>
+    <path d="M50 23C41 12 46 3 51 0c3 8 2 16-1 23z"/></g>
+  <g fill="none" stroke="#4e6b58" stroke-width=".7" opacity=".8"><path d="M49 22C40 14 32 12 26 14M51 22C60 14 68 12 74 14M50 22C49 14 50 8 51 3"/></g>
 </svg>`;
-const basketSVG = () => `<svg viewBox="0 0 40 38">
-  <path d="M8 17Q20-5 32 17" stroke="#c98d55" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-  <circle cx="14" cy="15" r="6" fill="#ff5a7e"/><circle cx="26" cy="15" r="6" fill="#ff7b98"/><circle cx="20" cy="11" r="6" fill="#ff6384"/>
-  <path d="M4 17h32l-4 19H8z" fill="#f6cc9b"/>
-  <path d="M6 24h28M7 30h26M14 17l-2 19M22 17v19M30 17l2 19" stroke="#dca56c" stroke-width="1.4" fill="none"/>
-  <path d="M20 21l-6-3v6zM20 21l6-3v6z" fill="#ff8fb3"/><circle cx="20" cy="21" r="1.8" fill="#ff6f9c"/></svg>`;
+const basketSVG = () => `<svg viewBox="0 0 40 36">
+  <circle cx="13" cy="14" r="6" fill="#a9304b"/><circle cx="27" cy="14" r="6" fill="#b83d58"/><circle cx="20" cy="10" r="6" fill="#a9304b"/>
+  <path d="M4 15h32l-3 19H7z" fill="#d8c2a0" stroke="#b79d77" stroke-width="1" stroke-linejoin="round"/>
+  <path d="M6 22h28M7 28h26M14 15l-1 19M22 15v19M30 15l1 19" stroke="#b79d77" stroke-width="1" fill="none"/></svg>`;
 
 let creds = JSON.parse(localStorage.creds || 'null'); // {name, pin}
 const api = async body => {
@@ -176,7 +164,8 @@ const total = () => Object.values(days).reduce((a, b) => a + +b, 0);
 
 function render(){
   const n = total();
-  $('title').innerHTML = `💗 <em>${name}</em>의 딸기 농장 💗`;
+  $('title').innerHTML = `<em>${name}</em>의 딸기`;
+  $('yr').textContent = `딸기 기록장 · ${today.slice(0, 4)}`;
   $('total').textContent = n;
   $('boxes').textContent = (n / PER_BOX).toFixed(1);
   $('per').textContent = PER_BOX;
@@ -236,7 +225,7 @@ function calendar(){
   let h = '일월화수목금토'.split('').map(d => `<div class="dow">${d}</div>`).join('') + '<div></div>'.repeat(first);
   for (let d = 1; d <= last; d++) {
     const key = `${view}-${String(d).padStart(2, '0')}`, c = +days[key] || 0;
-    h += `<div class="day${c ? ' has' : ''}${c >= 5 ? ' l2' : ''}${c >= 10 ? ' l3' : ''}${key === today ? ' today' : ''}${key === sel ? ' sel' : ''}" onclick="pick('${key}')">${d}${c ? `<b>🍓${c}</b>` : ''}</div>`;
+    h += `<div class="day${c ? ' has' : ''}${c >= 5 ? ' l2' : ''}${c >= 10 ? ' l3' : ''}${key === today ? ' today' : ''}${key === sel ? ' sel' : ''}" onclick="pick('${key}')">${d}${c ? `<b>${c}</b>` : ''}</div>`;
   }
   $('grid').innerHTML = h;
   detail();
@@ -245,7 +234,7 @@ const kst = ms => new Date(ms + 9 * 3600e3).toISOString(); // 한국 시각 (UTC
 function detail(){
   const t = clicks.filter(ms => kst(ms).slice(0, 10) === sel).map(ms => kst(ms).slice(11, 16));
   const [, m, d] = sel.split('-').map(Number), n = +days[sel] || 0;
-  $('detail').innerHTML = `<h3>🌸 ${m}월 ${d}일 · ${n}개</h3>` +
+  $('detail').innerHTML = `<h3>${m}월 ${d}일 · <span class="num" style="border:0;padding:0;margin:0;background:none">${n}</span>개</h3>` +
     (t.length ? t.map(x => `<span>${x}</span>`).join('') : '<p>시각 기록이 없어요</p>');
 }
 function pick(key){ sel = key; calendar(); }
@@ -267,21 +256,13 @@ $('berry').onclick = () => {
   else render();
   const b = $('berry'), st = $('stage');
   b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
-  b.classList.add('happy-on'); setTimeout(() => b.classList.remove('happy-on'), 450);   // 눈 웃음
-  ['💗', '✨', '🌸', '⭐'].forEach(c => {                                                  // 반짝이 터짐
-    const f = document.createElement('span'); f.className = 'fx'; f.textContent = c;
-    const a = Math.random() * 2 * Math.PI, r = 60 + Math.random() * 50;
-    f.style.setProperty('--dx', Math.cos(a) * r + 'px'); f.style.setProperty('--dy', Math.sin(a) * r + 'px');
-    st.appendChild(f); setTimeout(() => f.remove(), 900);
-  });
+  const rp = document.createElement('div'); rp.className = 'ripple';                       // 물결
+  st.appendChild(rp); setTimeout(() => rp.remove(), 700);
   const p = document.createElement('div'); p.className = 'plus'; p.textContent = '+1';
-  p.style.left = 44 + Math.random() * 10 + '%'; p.style.top = '22%';
-  st.appendChild(p); setTimeout(() => p.remove(), 800);
+  p.style.left = 47 + Math.random() * 6 + '%'; p.style.top = '24%';
+  st.appendChild(p); setTimeout(() => p.remove(), 900);
   api({click: true}).then(d => { days = d.days; clicks = d.clicks; render(); });
 };
-// 배경에 살랑살랑 떨어지는 꽃잎·하트
-$('fall').innerHTML = Array.from({length: 12}, (_, i) =>
-  `<span style="left:${i * 8 + Math.random() * 6}%;animation-duration:${14 + Math.random() * 14}s;animation-delay:-${Math.random() * 20}s">${['🌸', '💗', '🍓'][i % 3]}</span>`).join('');
 // 이름 엔터 → PIN 칸으로, PIN 4자리가 채워지면 바로 시작
 $('name').onkeydown = e => { if (e.key === 'Enter') $('pin').focus(); };
 $('pin').oninput = e => { e.target.value = e.target.value.replace(/\D/g, ''); if (e.target.value.length === 4 && $('name').value.trim()) start(); };
