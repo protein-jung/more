@@ -90,6 +90,11 @@
   input:focus{background:var(--butter)}
   button.go{font:inherit;font-size:1.05rem;font-weight:700;padding:.7rem 2.6rem;margin-top:24px;border:2px solid var(--ink);border-radius:14px;background:var(--red);color:#fff;cursor:pointer;box-shadow:4px 4px 0 var(--ink)}
   button.go:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+  #toast{position:fixed;left:50%;bottom:26px;z-index:20;transform:translate(-50%,24px);opacity:0;pointer-events:none;white-space:nowrap;
+    background:var(--butter);border:2px solid var(--ink);border-radius:999px;box-shadow:3px 3px 0 var(--ink);padding:9px 20px;font-size:.92rem;font-weight:700;
+    transition:transform .25s cubic-bezier(.3,1.5,.5,1),opacity .2s}
+  #toast.show{transform:translate(-50%,0);opacity:1}
+  #toast b{font-family:"Fraunces",serif;color:var(--red-d)}
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -129,6 +134,7 @@
   </div>
 </main>
 <div id="field"></div>
+<div id="toast" role="status" aria-live="polite"></div>
 <script>
 const PER_BOX = 20; // 한 박스 = 딸기 20개 (바꾸려면 여기)
 const $ = id => document.getElementById(id);
@@ -274,8 +280,15 @@ $('berry').onclick = () => {
   const p = document.createElement('div'); p.className = 'plus'; p.textContent = '+1';
   p.style.left = 47 + Math.random() * 6 + '%'; p.style.top = '24%';
   st.appendChild(p); setTimeout(() => p.remove(), 900);
+  const full = total() % 10 === 0;                                                          // 토스트
+  toast(full ? `바구니 1개 완성! 지금까지 <b>${total()}</b>개` : `딸기 한 개 냠 · 오늘 <b>${days[today]}</b>번째, 총 <b>${total()}</b>개`);
   api({click: true}).then(d => { days = d.days; clicks = d.clicks; render(); });
 };
+let toastTimer;
+function toast(html) {
+  const t = $('toast'); t.innerHTML = html; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 1600);
+}
 // 이름 엔터 → PIN 칸으로, PIN 4자리가 채워지면 바로 시작
 $('name').onkeydown = e => { if (e.key === 'Enter') $('pin').focus(); };
 $('pin').oninput = e => { e.target.value = e.target.value.replace(/\D/g, ''); if (e.target.value.length === 4 && $('name').value.trim()) start(); };
