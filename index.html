@@ -22,6 +22,20 @@
   #title{font-size:2rem;line-height:1.2;letter-spacing:-.03em}
   #title em{font-style:normal;background:linear-gradient(transparent 60%,var(--pink) 60%)}
 
+  .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .hd>div:first-child{min-width:0}
+  .acct{position:relative;flex:none;z-index:30}
+  #who{font:inherit;font-size:.82rem;font-weight:700;border:2px solid var(--ink);background:var(--butter);color:var(--ink);border-radius:999px;padding:5px 12px;cursor:pointer;box-shadow:2px 2px 0 var(--ink);max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #menu{position:absolute;right:0;top:calc(100% + 8px);width:210px;background:#fff;border:2px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink);padding:6px}
+  #menu[hidden]{display:none}
+  .mrow{display:flex;align-items:center;border-radius:10px}
+  .mrow.cur{background:var(--butter)}
+  .mrow button,.madd{font:inherit;font-size:.9rem;font-weight:600;background:none;border:0;color:var(--ink);cursor:pointer;padding:9px 10px;text-align:left}
+  .mname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mrow.cur .mname::before{content:"✓ ";color:var(--leaf)}
+  .mx{color:var(--mute)!important;padding:9px 12px!important}
+  .madd{width:100%;border-top:1.5px dashed #e6dcc0;margin-top:4px;border-radius:0;color:var(--red-d)}
+
   /* ---------- 식탁 ---------- */
   .stage{position:relative;height:min(calc(100vw - 45px),400px);overflow:hidden;margin:0 5px 28px 0;border-radius:22px;
     background-color:#fff;background-image:linear-gradient(90deg,#e23d4b55 50%,transparent 50%),linear-gradient(#e23d4b55 50%,transparent 50%);background-size:44px 44px}
@@ -108,11 +122,12 @@
     <input id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="····" style="margin-top:12px;letter-spacing:.5em"><br>
     <div id="err" style="color:var(--red-d);font-weight:600;min-height:1.4em;margin-top:12px;font-size:.9rem"></div>
     <button class="go" onclick="start()">열기</button>
+    <div><a href="#" id="cancel" hidden onclick="cancelAdd();return false" style="display:inline-block;margin-top:18px;color:var(--mute);font-size:.85rem">돌아가기</a></div>
   </div>
   <div id="game" hidden>
-    <header>
-      <div class="eyebrow" id="yr"></div>
-      <h1 id="title"></h1>
+    <header class="hd">
+      <div><div class="eyebrow" id="yr"></div><h1 id="title"></h1></div>
+      <div class="acct"><button id="who" onclick="toggleMenu()" aria-haspopup="true"></button><div id="menu" hidden></div></div>
     </header>
     <div class="stage box" id="stage">
       <div class="tag">딸기 10개 = 바구니 1개</div>
@@ -130,7 +145,6 @@
       <div class="grid" id="grid"></div>
       <div id="detail"></div>
     </div>
-    <p class="out"><a href="#" onclick="logout();return false">다른 이름으로 열기</a></p>
   </div>
 </main>
 <div id="field"></div>
@@ -156,16 +170,56 @@ const basketSVG = () => `<svg viewBox="0 0 44 36" stroke="#2b2a33" stroke-width=
   <circle cx="14" cy="13" r="6.5" fill="#e23d4b"/><circle cx="30" cy="13" r="6.5" fill="#ef5560"/><circle cx="22" cy="9" r="6.5" fill="#e23d4b"/>
   <path d="M4 15h36l-3 19H7z" fill="#e8c27f"/><path d="M6 22h32M7 28h30M15 15l-1 19M22 15v19M29 15l1 19" fill="none" stroke-width="1.2"/></svg>`;
 
-let creds = JSON.parse(localStorage.creds || 'null'); // {name, pin}
-const api = async body => {
+// ---- 한 기기에서 여러 계정: accts = [{name, pin}], cur = 지금 쓰는 계정 이름 ----
+let accts = JSON.parse(localStorage.accts || 'null');
+if (!accts) {                                                         // 예전 단일 계정 저장분 이전
+  const old = JSON.parse(localStorage.creds || 'null');
+  accts = old ? [old] : []; if (old) localStorage.cur = old.name; localStorage.removeItem('creds');
+}
+let creds = accts.find(a => a.name === localStorage.cur) || accts[0] || null; // {name, pin}
+const persist = () => { localStorage.accts = JSON.stringify(accts); creds ? localStorage.cur = creds.name : localStorage.removeItem('cur'); };
+const esc = t => String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const api = async (body, c = creds) => {
   const r = await fetch('/api/count', {
-    method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({...creds, ...body})
+    method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({...c, ...body})
   });
   const d = await r.json();
   if (!r.ok) throw d;
   return d;
 };
-const logout = () => { localStorage.removeItem('creds'); location.reload(); };
+function resetView() {                                                // 계정이 바뀔 때 화면 상태 비우기
+  days = {}; clicks = []; view = sel = undefined; slots = []; merging = false; lastT = -1;
+  $('field').innerHTML = ''; $('baskets').innerHTML = '';
+}
+function openLogin(msg) {
+  closeMenu(); $('game').hidden = true; $('setup').hidden = false;
+  $('err').textContent = msg || ''; $('cancel').hidden = !name;
+}
+function cancelAdd() { $('setup').hidden = true; $('game').hidden = false; }
+function addAcct() { $('name').value = ''; $('pin').value = ''; openLogin(); $('name').focus(); }
+function switchTo(i) {
+  closeMenu(); if (accts[i] === creds) return;
+  creds = accts[i]; persist(); resetView();
+  api().then(sync).catch(e => { name = undefined; openLogin(e.error || '연결에 문제가 있어요'); });
+}
+function removeAcct(i) {                                              // 이 기기에서만 지움(서버 기록은 그대로)
+  const gone = accts.splice(i, 1)[0], wasCur = creds && gone.name === creds.name;
+  if (wasCur) { creds = accts[0] || null; resetView(); }
+  persist();
+  if (!wasCur) return renderMenu();
+  if (creds) api().then(sync).catch(e => { name = undefined; openLogin(e.error); });
+  else { name = undefined; openLogin(); }
+}
+const closeMenu = () => { $('menu').hidden = true; };
+const toggleMenu = () => { renderMenu(); $('menu').hidden = !$('menu').hidden; };
+function renderMenu() {
+  $('who').innerHTML = esc(name || '') + ' ▾';
+  $('menu').innerHTML = accts.map((a, i) =>
+    `<div class="mrow${creds && a.name === creds.name ? ' cur' : ''}"><button class="mname" onclick="switchTo(${i})">${esc(a.name)}</button>` +
+    `<button class="mx" onclick="removeAcct(${i})" aria-label="${esc(a.name)} 이 기기에서 지우기" title="이 기기에서 지우기">×</button></div>`).join('') +
+    '<button class="madd" onclick="addAcct()">+ 계정 추가</button>';
+}
+document.addEventListener('click', e => { if (!e.target.closest('.acct')) closeMenu(); });
 const sync = d => {
   days = d.days || {}; clicks = d.clicks || []; name = d.name; today = d.today || today;
   if (!view) { view = today.slice(0, 7); sel = today; }
@@ -175,7 +229,7 @@ const total = () => Object.values(days).reduce((a, b) => a + +b, 0);
 
 function render(){
   const n = total();
-  $('title').innerHTML = `<em>${name}</em>의 딸기 일지`;
+  $('title').innerHTML = `<em>${esc(name)}</em>의 딸기 일지`;
   $('yr').textContent = `STRAWBERRY LOG · ${today.slice(0, 4)}`;
   $('total').textContent = n;
   $('boxes').textContent = (n / PER_BOX).toFixed(1);
@@ -256,11 +310,15 @@ function move(k){
   const [y, m] = view.split('-').map(Number), d = new Date(y, m - 1 + k, 1);
   view = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; calendar();
 }
-function show(){ $('setup').hidden = true; $('game').hidden = false; render(); }
+function show(){ $('setup').hidden = true; $('game').hidden = false; renderMenu(); render(); }
 function start(){
-  creds = {name: $('name').value.trim(), pin: $('pin').value};
-  api().then(d => { localStorage.creds = JSON.stringify(creds); sync(d); })
-    .catch(e => { $('err').textContent = e.error || '연결에 문제가 있어요'; });
+  const c = {name: $('name').value.trim(), pin: $('pin').value};
+  api({}, c).then(d => {
+    c.name = d.name;                                                  // 서버에 저장된 표기로 통일
+    const i = accts.findIndex(a => a.name.toLowerCase() === c.name.toLowerCase());
+    i >= 0 ? accts[i] = c : accts.push(c);
+    creds = c; persist(); resetView(); sync(d);
+  }).catch(e => { $('err').textContent = e.error || '연결에 문제가 있어요'; });
 }
 
 $('berry').innerHTML = $('bigBerry').innerHTML = berrySVG();
